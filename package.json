@@ -1,0 +1,44 @@
+{
+  "name": "paiement-integral-aadl2",
+  "version": "1.0.0",
+  "description": "Paiement Intégral AADL 2 - application de bureau",
+  "main": "main.js",
+  "author": "Menzri Chouaib",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "dz.aadl.paiementintegral",
+    "productName": "Paiement Integral AADL 2",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "app/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Paiement Integral AADL 2"
+    }
+  }
+}

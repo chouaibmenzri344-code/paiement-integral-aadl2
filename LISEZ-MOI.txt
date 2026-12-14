@@ -1,0 +1,16 @@
+PAIEMENT INTEGRAL AADL 2 - PROJET DE CONSTRUCTION WINDOWS
+
+Ce dossier est prêt à être envoyé dans le dépôt GitHub paiement-integral-aadl2.
+
+IMPORTANT :
+- Décompressez ce ZIP sur votre ordinateur.
+- Sur la page du dépôt GitHub, utilisez Add file > Upload files si disponible.
+- Faites glisser TOUS les éléments contenus dans ce dossier (y compris le dossier .github) dans la zone d'envoi.
+- Validez avec Commit changes.
+- Ensuite ouvrez l'onglet Actions, choisissez Build Windows Installer, puis Run workflow si le lancement n'est pas automatique.
+- Quand le travail est terminé (vert), ouvrez le résultat du workflow et téléchargez l'artefact Paiement-Integral-AADL2-Setup.
+- Le fichier EXE sera dans le ZIP téléchargé.
+
+Le PC qui reçoit le Setup.exe n'a pas besoin de Node.js ni de GitHub.
+La configuration actuelle construit une version Windows 10/11 64-bit.
+Les données d'essai locales ne sont pas transférées dans l'installateur.

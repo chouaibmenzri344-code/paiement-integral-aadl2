@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Paiement Intégral — AADL 2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Tahoma,sans-serif;background:#eef1f6;color:#1d2a44}
+header{display:grid;grid-template-columns:110px 1fr 110px;align-items:center;gap:8px;text-align:center;margin:0 16px;padding:18px 0 14px;border-bottom:3px solid #2f4a5c}
+body{background:linear-gradient(#f5a04a,#fbd98a 230px,#f7efe2 520px) no-repeat,#f7efe2}
+header h1{margin:0;font-size:clamp(28px,5vw,52px);color:#22262e}header img{max-width:100px;max-height:80px;justify-self:center}
+section{background:#fff;margin:16px;padding:16px 20px;border-radius:10px;border:1px solid #dbe0ea}
+h2{font-size:17px;margin:0 0 12px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;align-items:end}
+label{display:block;font-size:12px;color:#556}
+input,select,textarea{width:100%;padding:8px;border:1px solid #c3cbdb;border-radius:6px;font:inherit;margin-top:3px}
+button{padding:9px 18px;border:0;border-radius:6px;background:#3a55a4;color:#fff;font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;margin-top:12px}th{background:#24366b;color:#fff;cursor:pointer}
+th,td{padding:8px;border:1px solid #dbe0ea;text-align:center;font-size:14px}
+td a{color:#3a55a4;cursor:pointer;text-decoration:underline}
+dialog{border:0;border-radius:10px;width:min(760px,94vw);padding:22px;background:#fdf6e8}
+#info{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 24px;margin-bottom:16px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}.bar button{background:#0fae74;border-radius:30px;padding:12px 22px}
+#login{max-width:340px;margin:60px auto}
+.progress-wrap{margin:10px 0;padding:10px;background:#f1f4f8;border-radius:8px}#importProgress{width:100%;height:18px;accent-color:#0fae74}#progressText{font-size:13px;color:#24366b;font-weight:600}
+[hidden],.logo [hidden]{display:none}
+.logo{cursor:pointer;justify-self:center;margin:0}.logo span{display:block;border:2px dashed #2f4a5c;border-radius:8px;padding:18px 10px}
+#sug button{display:block;width:100%;text-align:left;background:#eef1f6;color:#1d2a44;margin-top:4px}
+dialog.small{width:min(560px,94vw)}dialog.small label{margin-top:10px}.bar.between{justify-content:space-between}.bar button.red{background:#d9604c}
+#dStep{background:#f5b53f;width:min(820px,96vw)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row select{flex:1;min-width:260px;width:auto;margin:0}.row button{border-radius:30px;padding:11px 26px;background:#16333f}.row button.red{background:#b3202a}
+#dSend{width:min(720px,96vw);background:linear-gradient(#f7dc92,#fdf6e8)}#dSend h2{font-size:22px}#dSend label{display:grid;grid-template-columns:minmax(120px,2fr) 3fr;gap:12px;align-items:center;font-size:14px;margin-top:14px}#dSend label[hidden]{display:none}#dSend input{padding:12px;margin:0}#dSend .bar{margin-top:28px}#dSend .bar button{background:#2f93ad;border-radius:30px;padding:12px 40px}#dSend .bar button.red{background:#d9604c}
+
+/* Historique du processus : présentation chronologique lisible */
+#hist{
+  list-style:none;
+  margin:18px 0 8px;
+  padding:18px 18px 18px 28px;
+  max-height: min(48vh, 460px);
+  overflow:auto;
+  background:linear-gradient(135deg,#f7fbff,#edf3fb);
+  border:1px solid #cbd8e8;
+  border-left:5px solid #31558f;
+  border-radius:14px;
+  box-shadow:0 5px 18px rgba(35,54,107,.08);
+}
+#hist::before{
+  content:"HISTORIQUE CHRONOLOGIQUE DU DOSSIER";
+  display:block;
+  margin:0 0 14px;
+  color:#24366b;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.35px;
+}
+#hist li{
+  position:relative;
+  margin:0 0 12px;
+  padding:12px 14px;
+  background:#fff;
+  border:1px solid #dce5f0;
+  border-radius:9px;
+  color:#25344d;
+  line-height:1.55;
+  box-shadow:0 2px 7px rgba(20,40,75,.045);
+}
+#hist li:last-child{margin-bottom:0}
+#hist li::before{
+  content:"";
+  position:absolute;
+  left:-22px;
+  top:17px;
+  width:10px;height:10px;
+  border-radius:50%;
+  background:#15966b;
+  border:3px solid #d9f2e8;
+  box-shadow:0 0 0 1px #9acdb9;
+}
+#hist li .hist-date{display:block;color:#31558f;font-size:12px;font-weight:700;margin-bottom:4px}
+#hist li .hist-action{display:block;font-weight:600}
+#hist li .hist-agent{display:block;color:#65738a;font-size:12px;margin-top:5px}
+#bHist{background:#31558f!important}
+#bHist[aria-expanded="true"]{background:#147a59!important}
+@media(max-width:600px){
+  #hist{padding:14px 12px 14px 25px;max-height:52vh}
+  #hist li{padding:10px;font-size:13px}
+}
+
+</style></head><body>
+<header><label class="logo" title="Changer le logo"><span>+ Logo</span><img src="/logo.png" alt="" onload="this.previousElementSibling.hidden=true" onerror="this.hidden=true"><input type="file" accept="image/png,image/jpeg" data-n="1" hidden></label><div><h1>Paiement Intégral</h1><small>by Menzri Chouaib</small></div><label class="logo" title="Changer le logo"><span>+ Logo</span><img src="/logo2.png" alt="" onload="this.previousElementSibling.hidden=true" onerror="this.hidden=true"><input type="file" accept="image/png,image/jpeg" data-n="2" hidden></label></header>
+
+<main id="app">
+<section><h2>Exportation des états</h2><form id="fe" class="g">
+<label>Type de situation<select name="situation"><option value="paiements">Situation des paiements intégraux</option><option value="mainlevees">Situation des mainlevées</option></select></label>
+<label>Format<select name="format"><option value="detail">Détaillé</option><option value="recap">Récap</option></select></label>
+<label>Périodicité<select name="periode" id="per"><option value="T">Trimestriel</option><option value="S">Semestriel</option><option value="A" selected>Annuel</option></select></label>
+<label>Période<select name="n" id="num"></select></label>
+<label>Programme<select name="programme"><option value="">AADL 1 et AADL 2 (les deux)</option><option value="AADL 1">AADL 1 seulement</option><option value="AADL 2">AADL 2 seulement</option></select></label>
+<label>Année<input name="annee" id="year" type="number" required></label>
+<button type="submit">Exporter le fichier Excel</button><button type="button" id="pdfExport">Imprimer / Exporter en PDF</button></form>
+<p><input type="file" id="file" accept=".xlsx,.csv" multiple hidden><input type="file" id="rfile" accept=".json" hidden><button type="button" id="imp">Importer / ajouter des locataires (Excel)</button> <button type="button" id="tpl">Modèle Excel vide</button> <button type="button" id="bkp">Sauvegarder les données</button> <button type="button" id="rst">Restaurer une sauvegarde</button> <span id="msg"></span></p><p id="stats" style="font-size:13px;color:#24366b;font-weight:600"></p><div class="progress-wrap" id="progressWrap" hidden><progress id="importProgress" max="100" value="0"></progress><div id="progressText">0%</div></div></section>
+<section><h2>Saisie d'un nouveau dossier</h2><form id="fa" autocomplete="off"><div class="g" id="fields"></div><div id="sug"></div><p><button>Enregistrer le dossier</button></p><p id="dossierMsg" role="status" style="font-weight:600;color:#176b45"></p></form></section>
+<section><h2>Liste des dossiers</h2><form id="fs" class="g">
+<label>Filtrer par service<select name="service" id="svc"><option value="">Tous</option></select></label>
+<label>Code Locataire<input name="code"></label><label>Nom<input name="nom"></label><label>Prénom<input name="prenom"></label>
+<button>Rechercher</button></form>
+<div style="overflow-x:auto"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div><p id="count"></p></section>
+<section><h2>Liste des locataires importés</h2><form id="fl" class="g">
+<label>Code AADL<input name="code" placeholder="Rechercher par code"></label>
+<label>Nom<input name="nom" placeholder="Rechercher par nom"></label>
+<label>Prénom<input name="prenom" placeholder="Rechercher par prénom"></label>
+<label>Site<input name="site" placeholder="Rechercher par site"></label>
+<button type="submit">Rechercher</button><button type="button" id="clearLoc">Effacer</button><button type="button" id="expLoc">Exporter la liste (Excel)</button></form>
+<div style="overflow-x:auto"><table><thead><tr><th>Code AADL</th><th>Nom</th><th>Prénom</th><th>Wilaya</th><th>Site</th><th>Programme</th><th>Bâtiment</th><th>Logement</th><th>Action</th></tr></thead><tbody id="locRows"></tbody></table></div>
+<div class="bar between"><span id="locCount">0 locataire(s)</span><div><button type="button" id="locPrev">Précédent</button> <button type="button" id="locNext">Suivant</button></div></div></section>
+</main>
+<dialog id="dlg"><h2 id="dt"></h2>
+<form id="fm"><div id="info"></div></form>
+<ul id="hist" hidden></ul>
+<div class="bar"><button type="button" id="close">Fermer</button><button type="button" id="bAdv">Avancer</button><button type="button" id="bDel">Supprimer</button><button type="button" id="bMod">Modifier</button><button type="button" id="bSave" hidden>Enregistrer</button><button type="button" id="bHist">Historique Processus</button></div></dialog>
+<dialog id="dStep"><h2>Choisissez la prochaine étape</h2><div class="row"><label for="step">Étape :</label><select id="step"></select><button type="button" id="sOk">Valider</button><button class="red" id="sNo">Annuler</button></div></dialog>
+<dialog id="dSend" class="small"><h2 id="st"></h2><form id="fsend">
+<label id="ld">Date d'envoi<input type="date" name="date" required></label>
+<label id="lr"><span id="lrt"></span><input name="ref"></label>
+<label id="lo" hidden>Numéro de l'OV<input name="ov"></label>
+<label id="lm">Montant<input name="montant" inputmode="decimal"></label>
+<div class="bar between"><button>Valider</button><button type="button" class="red" id="eNo">Annuler</button></div></form></dialog>
+<footer style="text-align:center;font-size:12px;color:#9b3d16;font-weight:bold;padding:8px">© Menzri Chouaib</footer>
+<script>
+const $ = id => document.getElementById(id);
+// Application autonome avec stockage local IndexedDB.
+const DEMO_DB = 'paiement_integral_demo_db_v2';
+const emptyStore = () => ({dossiers:[], locataires:[], historique:[], logos:{}});
+let STORE = emptyStore();
+let demoDB;
+const ready = new Promise((resolve, reject) => {
+  if (!('indexedDB' in window)) { reject(new Error('Ce navigateur ne prend pas en charge le stockage local IndexedDB.')); return; }
+  const req = indexedDB.open(DEMO_DB, 2);
+  req.onupgradeneeded = () => {
+    const db = req.result;
+    if (!db.objectStoreNames.contains('state')) db.createObjectStore('state');
+    if (!db.objectStoreNames.contains('locataires')) db.createObjectStore('locataires', {keyPath:'code'});
+  };
+  req.onerror = () => reject(req.error || new Error('Impossible d’ouvrir le stockage local.'));
+  req.onsuccess = () => {
+    demoDB = req.result;
+    const tx = demoDB.transaction(['state','locataires'], 'readwrite');
+    const get = tx.objectStore('state').get('main');
+    const all = tx.objectStore('locataires').getAll();
+    let saved, people;
+    get.onsuccess = () => { saved = get.result || emptyStore(); finish(); };
+    all.onsuccess = () => { people = all.result || []; finish(); };
+    let completed = 0;
+    function finish() {
+      if (++completed !== 2) return;
+      const legacy = Array.isArray(saved?.locataires) ? saved.locataires : [];
+      if (!people.length && legacy.length) {
+        for (const person of legacy) {
+          const code = String(person?.code || '').trim();
+          if (code) tx.objectStore('locataires').put({...person, code});
+        }
+        people = legacy.filter(x => x && String(x.code || '').trim());
+      }
+      STORE = { ...emptyStore(), ...(saved && typeof saved === 'object' ? saved : {}), locataires: people };
+      for (const k of ['dossiers','historique']) if (!Array.isArray(STORE[k])) STORE[k] = [];
+      if (!STORE.logos || typeof STORE.logos !== 'object') STORE.logos = {};
+    }
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error || new Error('Impossible de charger les données locales.'));
+    tx.onabort = () => reject(tx.error || new Error('Migration locale interrompue.'));
+  };
+});
+const saveStore = async () => {
+  await ready;
+  return new Promise((resolve, reject) => {
+    const tx = demoDB.transaction('state', 'readwrite');
+    const {locataires, ...stateOnly} = STORE;
+    tx.objectStore('state').put(stateOnly, 'main');
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || new Error('Erreur pendant l’enregistrement local.'));
+    tx.onabort = () => reject(tx.error || new Error('Enregistrement local interrompu.'));
+  });
+};
+const saveLocatairesBatch = async records => {
+  await ready;
+  if (!records.length) return;
+  return new Promise((resolve, reject) => {
+    const tx = demoDB.transaction('locataires', 'readwrite');
+    const store = tx.objectStore('locataires');
+    for (const record of records) store.put(record);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || new Error('Erreur lors de la sauvegarde des locataires.'));
+    tx.onabort = () => reject(tx.error || new Error('Sauvegarde des locataires interrompue.'));
+  });
+};
+const agentDemo = 'Utilisateur';
+const logDemo = (code, action) => STORE.historique.unshift({code,date:new Date().toLocaleString('sv-SE'),agent:agentDemo,action});
+// ---- Outils de recherche (sur TOUTE la liste importée, insensible à la casse/accents) ----
+const fold = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLocaleLowerCase();
+const starts = (v, x) => fold(v).startsWith(fold(x));
+const has = (v, x) => fold(v).includes(fold(x));
+function findLoc(k, q, limit = 8) {
+  const x = fold(q); if (!x) return [];
+  const s = [[], [], []];
+  for (const r of STORE.locataires) {
+    const v = fold(r[k]), i = v === x ? 0 : v.startsWith(x) ? 1 : v.includes(x) ? 2 : -1;
+    if (i >= 0 && s[i].length < limit) s[i].push(r);
+  }
+  return s.flat().slice(0, limit);
+}
+// ---- Génération d'un vrai fichier .xlsx (sans bibliothèque externe) ----
+const crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = crcT[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipStore(files) {
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  for (const [name, text] of files) {
+    const nb = enc.encode(name), d = enc.encode(text), crc = crc32(d);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, 0x5821, true);
+    h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nb.length, true);
+    parts.push(new Uint8Array(h.buffer), nb, d);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(14, 0x5821, true);
+    c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, nb.length, true); c.setUint32(42, off, true);
+    cen.push(new Uint8Array(c.buffer), nb); off += 30 + nb.length + d.length;
+  }
+  const csz = cen.reduce((s, x) => s + x.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csz, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+const xe = s => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const colName = i => { let s = ''; for (i++; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + (i - 1) % 26) + s; return s; };
+function makeXlsx(rows, sheet = 'Feuil1') {
+  const w = []; rows.forEach(r => r.forEach((v, i) => w[i] = Math.min(45, Math.max(w[i] || 8, String(v ?? '').length + 2))));
+  const cols = '<cols>' + w.map((x, i) => `<col min="${i + 1}" max="${i + 1}" width="${x}" customWidth="1"/>`).join('') + '</cols>';
+  const body = rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, ci) => {
+    const ref = colName(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : '';
+    return typeof v === 'number' ? `<c r="${ref}"${st}><v>${v}</v></c>` : `<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+  }).join('') + '</row>').join('');
+  const NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return zipStore([
+    ['[Content_Types].xml', H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ['_rels/.rels', H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml', H + `<workbook ${NS} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${xe(sheet.replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31))}" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml', H + `<styleSheet ${NS}><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF24366B"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf xfId="0"/><xf xfId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ['xl/worksheets/sheet1.xml', H + `<worksheet ${NS}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${cols}<sheetData>${body}</sheetData></worksheet>`]
+  ]);
+}
+const downloadBlob = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); };
+const LOC_COLS = [['code','CODE AADL'],['nom','NOM'],['prenom','PRENOM'],['naissance','DATE DE NAISSANCE'],['cles','DATE DE REMISE DES CLES'],['region','REGION'],['wilaya','WILAYA'],['commune','COMMUNE'],['site','SITE'],['bloc','BLOC'],['palier','PALIER'],['logement','LOGEMENT'],['typologie','TYPOLOGIE'],['programme','PROGRAMME'],['loyer','LOYER'],['ly','LY'],['ch','CH']];
+const SERVICES = ['Service Recouvrement','Service Finance','Service DAF AADL','Service Mainlevée AADL','Bureau de Gestion'];
+const el = (tag, text) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; };
+[['code','Code Locataire'],['nom','Nom Locataire'],['prenom','Prénom Locataire'],['naissance','Date de Naissance','date'],['cles','Date de Remise des Clés','date'],['region','Région'],['wilaya','Wilaya','w'],['commune','Commune'],['site','Site'],['bloc','Bloc'],['palier','Palier'],['logement','Logement'],['typologie','Typologie'],['programme','Programme','p'],['loyer','Loyer'],['ly','LY'],['ch','CH'],['depot','Date de Dépôt','date'],['type','Type','t'],['description','Description','area']]
+.forEach(([name, text, kind]) => {
+  const lists = { w: ['Constantine','Mila','Jijel','Oum El Bouaghi','Khenchela'], p: ['AADL 1','AADL 2'], t: ['Par demande',"Limite d'âge"] };
+  const i = el(lists[kind] ? 'select' : kind === 'area' ? 'textarea' : 'input');
+  if (lists[kind]) lists[kind].forEach(o => i.append(el('option', o)));
+  if (kind === 'date') i.type = 'date';
+  i.name = name; i.required = ['code','nom','depot'].includes(name);
+  const l = el('label', text); l.append(i); $('fields').append(l);
+});
+const STEPS = ['Service Recouvrement - Dépôt',
+  'Envoi au Service Finance (pour rapprochement)', 'Réception du Service Finance (après rapprochement)',
+  'Envoi au Service Finance (pour signature)', 'Réception du Service Finance (après signature)',
+  'Envoi au Service DAF AADL', 'Réception du Service DAF AADL', 'Ajout du OV et montant',
+  'Envoi au Bureau de Gestion OV', 'Réception du Bureau de Gestion OV',
+  'Envoi au Service Mainlevée AADL', 'Réception du Service Mainlevée AADL',
+  'Envoi au Bureau de Gestion MLV', 'Réception du Bureau de Gestion MLV'];
+SERVICES.forEach(s => $('svc').append(el('option', s)));
+STEPS.forEach(s => $('step').append(el('option', s)));
+function periods() {
+  const k = $('per').value, n = { T: 4, S: 2, A: 1 }[k];
+  $('num').replaceChildren(...Array.from({ length: n }, (_, i) => { const o = el('option', k === 'A' ? "Toute l'année" : k + (i + 1)); o.value = i + 1; return o; }));
+}
+$('per').onchange = periods; periods(); $('year').value = new Date().getFullYear();
+let sort = 'nom', dir = 'asc', current;
+[['code','Code Locataire'],['nom','Nom'],['prenom','Prénom'],['etape','Étape'],['service','Service Courant']].forEach(([k, t]) => {
+  const th = el('th', '▲▼ ' + t);
+  th.onclick = () => { dir = sort === k && dir === 'asc' ? 'desc' : 'asc'; sort = k; load(); };
+  $('head').append(th);
+});
+async function api(path, data) {
+  await ready;
+  const u = new URL(path, location.href), p = String(path).split('?')[0], q = u.searchParams;
+  const fail = message => { throw new Error(message); };
+  const starts = (v, x) => String(v || '').toLocaleLowerCase().startsWith(String(x || '').toLocaleLowerCase());
+  if (p === '/api/list') {
+    let a = STORE.dossiers.filter(d => (!q.get('service') || d.service === q.get('service')) && ['code','nom','prenom'].every(k => !q.get(k) || starts(d[k], q.get(k))));
+    const k = ['code','nom','prenom','etape','service'].includes(q.get('sort')) ? q.get('sort') : 'nom';
+    a.sort((x,y) => String(x[k]||'').localeCompare(String(y[k]||''), 'fr') * (q.get('dir') === 'desc' ? -1 : 1));
+    return {total:a.length, rows:a.slice(0,100).map(({code,nom,prenom,etape,service,mainlevee})=>({code,nom,prenom,etape,service,mainlevee}))};
+  }
+  if (p === '/api/dossier') { const d=STORE.dossiers.find(x=>x.code===q.get('code')); if(!d) fail('Dossier introuvable'); return {d:{...d},h:STORE.historique.filter(x=>x.code===d.code)}; }
+  if (p === '/api/locataires') {
+    const keys=['code','nom','prenom'].filter(k=>q.get(k)); if(!keys.length) return [];
+    return STORE.locataires.filter(r=>keys.every(k=>starts(r[k],q.get(k)))).sort((a,b)=>(a.code===q.get('code')?-1:0)-(b.code===q.get('code')?-1:0)).slice(0,8);
+  }
+  if (p === '/api/add') {
+    const d={}; for(const k of ['code','nom','prenom','naissance','cles','region','wilaya','commune','site','bloc','palier','logement','typologie','programme','loyer','ly','ch','depot','type','description']) d[k]=String(data[k]||'').trim();
+    if(!d.code||!d.nom) fail('Code et nom obligatoires'); if(STORE.dossiers.some(x=>x.code===d.code)) fail('Ce code existe déjà');
+    Object.assign(d,{service:SERVICES[0],etape:STEPS[0],mainlevee:'',ov:'',montant:''}); STORE.dossiers.push(d); logDemo(d.code,STEPS[0]); await saveStore(); return {};
+  }
+  if (p === '/api/update') {
+    const d=STORE.dossiers.find(x=>x.code===data.code); if(!d) fail('Dossier introuvable');
+    const changed=[]; for(const k of ['nom','prenom','naissance','cles','region','wilaya','commune','site','bloc','palier','logement','typologie','programme','loyer','ly','ch','depot','type','description']) { const v=String(data[k]??d[k]??'').trim(); if(v!==d[k]) changed.push(k); d[k]=v; }
+    if(!d.nom) fail('Le nom est obligatoire'); if(changed.length) logDemo(d.code,'Modification : '+changed.join(', ')); await saveStore(); return {};
+  }
+  if (p === '/api/delete') { const i=STORE.dossiers.findIndex(x=>x.code===data.code); if(i<0) fail('Dossier introuvable'); const [d]=STORE.dossiers.splice(i,1); logDemo(d.code,'Dossier supprimé'); await saveStore(); return {}; }
+  if (p === '/api/move') {
+    const d=STORE.dossiers.find(x=>x.code===data.code), step=data.step; if(!d||!STEPS.includes(step)) fail('Action impossible');
+    const date=String(data.date||''), ref=String(data.ref||'').trim(), montant=String(data.montant||'').trim(), envoi=step.startsWith('Envoi'), ov=step==='Ajout du OV et montant';
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) fail('La date est obligatoire'); const ovNum=String(data.ov||'').trim(); if(!ref) fail("Le numéro de bordereau d'envoi est obligatoire"); if(ov&&(!ovNum||!/^\d[\d .,]*$/.test(montant))) fail('Numéro OV et montant obligatoires');
+    // Le service courant correspond au service qui traite réellement le dossier,
+    // que l'étape soit un envoi ou une réception.
+    const serviceEtape = [
+      { test: /Service Recouvrement|Dépôt/i, service: SERVICES[0] },
+      { test: /Service Finance/i, service: SERVICES[1] },
+      { test: /Service DAF AADL|Ajout du OV et montant/i, service: SERVICES[2] },
+      { test: /Service Mainlevée AADL/i, service: SERVICES[3] },
+      { test: /Bureau de Gestion/i, service: SERVICES[4] }
+    ].find(x => x.test.test(step));
+    if (serviceEtape) d.service = serviceEtape.service;
+    d.etape=step;
+    if(ov){d.ov=ovNum;d.montant=montant;} if(step==='Réception du Service Mainlevée AADL') d.mainlevee=date;
+    logDemo(d.code,step+' — le '+date+' — bordereau n° '+ref+(ov?' — OV n° '+ovNum+' — montant '+montant:'')); await saveStore(); return {};
+  }
+  if (p === '/api/import') {
+    let added=0,updated=0,invalid=0;
+    const byCode = new Map(STORE.locataires.map((x,i)=>[String(x.code||'').trim(),i]));
+    for (const r of (data.rows||[])) {
+      const code=String(r.code||'').trim(), nom=String(r.nom||'').trim();
+      if(!code||!nom){invalid++;continue;}
+      const at=byCode.get(code);
+      if(at!==undefined){updated++;const old=STORE.locataires[at];for(const k of Object.keys(r)){const v=String(r[k]??'').trim();if(v)old[k]=v;}}
+      else {added++;byCode.set(code,STORE.locataires.length);STORE.locataires.push({...r,code,nom});}
+    }
+    await saveStore(); return {added,updated,invalid};
+  }
+  if (p === '/api/logo') { if(![1,2].includes(+data.n)||!data.data) fail('Choisissez une image PNG ou JPG'); STORE.logos[data.n]='data:image/png;base64,'+data.data; await saveStore(); return {}; }
+  return {};
+}
+const form = f => Object.fromEntries(new FormData(f));
+// Normalisation globale utilisée par les filtres et les exports.
+const programmeKey = v => { const x = norm(v); const m = /^aadl0*([12])$/.exec(x); return m ? 'aadl' + m[1] : x; };
+let locPage = 0;
+const LOC_PAGE_SIZE = 100;
+// Recherche sur TOUS les locataires importés (pas seulement la page affichée), par code, nom, prénom et site.
+const filterLoc = q => {
+  const keys = ['code','nom','prenom','site'].filter(k => fold(q[k]));
+  if (!keys.length) return STORE.locataires;
+  return STORE.locataires.filter(r => keys.every(k => has(r[k], q[k])));
+};
+$('expLoc').onclick = () => {
+  const list = filterLoc(form($('fl')));
+  if (!list.length) return alert('Aucun locataire à exporter.');
+  downloadBlob(makeXlsx([LOC_COLS.map(c => c[1]), ...list.map(r => LOC_COLS.map(([k]) => r[k] || ''))], 'Locataires'), 'locataires_' + new Date().toLocaleDateString('sv-SE') + '.xlsx');
+};
+$('tpl').onclick = () => downloadBlob(makeXlsx([LOC_COLS.map(c => c[1])], 'Locataires'), 'modele_import_locataires.xlsx');
+function loadLocataires() {
+  const q = form($('fl'));
+  const matches = filterLoc(q);
+  const totalPages = Math.max(1, Math.ceil(matches.length / LOC_PAGE_SIZE));
+  locPage = Math.max(0, Math.min(locPage, totalPages - 1));
+  const pageRows = matches.slice(locPage * LOC_PAGE_SIZE, (locPage + 1) * LOC_PAGE_SIZE);
+  $('locRows').replaceChildren(...pageRows.map(r => {
+    const tr = el('tr');
+    for (const k of ['code','nom','prenom','wilaya','site','programme','bloc','logement']) tr.append(el('td', r[k] || ''));
+    const td = el('td'), b = el('button', 'Créer dossier');
+    b.type = 'button'; b.onclick = () => { fill(r); $('fa').scrollIntoView({behavior:'smooth',block:'center'}); F().code.focus(); };
+    td.append(b); tr.append(td); return tr;
+  }));
+  $('locCount').textContent = `${matches.length.toLocaleString('fr-FR')} locataire(s) — page ${locPage+1}/${totalPages} — ${STORE.locataires.length.toLocaleString('fr-FR')} au total`;
+  $('locPrev').disabled = locPage === 0; $('locNext').disabled = locPage >= totalPages - 1;
+}
+$('fl').onsubmit = e => { e.preventDefault(); locPage = 0; loadLocataires(); };
+$('clearLoc').onclick = () => { $('fl').reset(); locPage = 0; loadLocataires(); };
+$('locPrev').onclick = () => { locPage--; loadLocataires(); };
+$('locNext').onclick = () => { locPage++; loadLocataires(); };
+async function load() {
+  await ready;
+  loadLocataires();
+  const q = form($('fs'));
+  let a = STORE.dossiers.filter(d =>
+    (!String(q.service || '').trim() || String(d.service || '').trim().toLocaleLowerCase() === String(q.service).trim().toLocaleLowerCase()) &&
+    ['code','nom','prenom'].every(k => !fold(q[k]) || has(d[k], q[k]))
+  );
+  const nb = p => STORE.locataires.filter(r => programmeKey(r.programme) === p).length;
+  $('stats').textContent = `Dossiers : ${STORE.dossiers.length.toLocaleString('fr-FR')} · Locataires importés : ${STORE.locataires.length.toLocaleString('fr-FR')} (AADL 1 : ${nb('aadl1').toLocaleString('fr-FR')} · AADL 2 : ${nb('aadl2').toLocaleString('fr-FR')})`;
+  a.sort((x,y) => String(x[sort]||'').localeCompare(String(y[sort]||''), 'fr') * (dir === 'desc' ? -1 : 1));
+  const safeRows = a.slice(0,100);
+  $('rows').replaceChildren(...safeRows.map(r => {
+    const tr = el('tr'), a = el('a', r.code), td = el('td');
+    a.onclick = () => open_(r.code); td.append(a);
+    tr.append(td, el('td', r.nom), el('td', r.prenom), el('td', r.etape), el('td', r.service));
+    return tr;
+  }));
+  $('count').textContent = a.length + ' dossier(s)' + (a.length > 100 ? ' — 100 affichés, précisez la recherche' : '');
+}
+const SHOW = [['code','Code Locataire'],['nom','Nom'],['prenom','Prénom'],['naissance','Date de Naissance'],['cles','Date de Remise des Clés'],['region','Région'],['wilaya','Wilaya'],['commune','Commune'],['site','Site'],['bloc','Bloc'],['palier','Palier'],['logement','Logement'],['typologie','Typologie'],['programme','Programme'],['loyer','Loyer'],['ly','LY'],['ch','CH'],['depot','Date de Dépôt'],['type','Type'],['description','Description'],['etape','Étape'],['service','Service Courant'],['mainlevee','Date Mainlevée'],['ov','N° OV'],['montant','Montant']];
+let editing = false;
+function details(d) {
+  $('info').replaceChildren(...SHOW.filter(([k]) => !['mainlevee','ov','montant'].includes(k) || d[k]).map(([k, t]) => {
+    if (editing && !['code','etape','service','mainlevee','ov','montant'].includes(k)) {
+      const l = el('label', t), i = el('input');
+      i.name = k; i.value = d[k] || '';
+      if (['naissance','cles','depot'].includes(k)) i.type = 'date';
+      l.append(i); return l;
+    }
+    const div = el('div'); div.append(el('b', t + ' : '), d[k] || ''); return div;
+  }));
+  $('bSave').hidden = !editing; $('bMod').hidden = editing;
+}
+async function open_(code) {
+  const { d, h } = await api('/api/dossier?code=' + encodeURIComponent(code));
+  current = d; editing = false;
+  $('dt').textContent = 'Détails du Dossier avec Code Locataire ' + d.code;
+  details(d);
+  $('bAdv').disabled = STEPS.indexOf(d.etape) >= STEPS.length - 1;
+  const history = Array.isArray(h) ? h : [];
+  $('hist').replaceChildren();
+  if (history.length) {
+    history.forEach(x => {
+      const li = el('li');
+      li.append(el('span', x.date || 'Date non précisée'));
+      li.lastChild.className = 'hist-date';
+      li.append(el('span', x.action || 'Étape du processus'));
+      li.lastChild.className = 'hist-action';
+      if (x.agent) { li.append(el('span', 'Agent : ' + x.agent)); li.lastChild.className = 'hist-agent'; }
+      $('hist').append(li);
+    });
+  } else {
+    const li = el('li', 'Aucune opération enregistrée pour le moment.');
+    li.style.color = '#65738a';
+    li.style.fontStyle = 'italic';
+    $('hist').append(li);
+  }
+  $('hist').hidden = true;
+  $('bHist').textContent = 'Afficher l’historique du processus (' + history.length + ')';
+  $('bHist').setAttribute('aria-expanded', 'false');
+  if (!$('dlg').open) { $('dlg').showModal(); }
+}
+$('bAdv').onclick = () => {
+  const index = STEPS.indexOf(current?.etape);
+  if (index < 0) return alert('Impossible de déterminer l’étape actuelle du dossier.');
+  if (index >= STEPS.length - 1) return alert('Le dossier a déjà atteint la dernière étape du processus.');
+  $('step').value = STEPS[index + 1];
+  $('dStep').showModal();
+};
+$('sNo').onclick = () => $('dStep').close();
+$('eNo').onclick = () => $('dSend').close();
+$('sOk').onclick = () => {
+  const s = $('step').value, envoi = s.startsWith('Envoi'), ov = s === 'Ajout du OV et montant';
+  const f = $('fsend'); f.reset();
+  f.elements.date.value = new Date().toLocaleDateString('sv-SE');
+  $('st').textContent = envoi ? "Informations d'Envoi" : ov ? 'OV et montant' : s;
+  $('ld').firstChild.textContent = envoi ? "Date d'envoi :" : ov ? "Date de l'OV" : s.startsWith('Réception') ? 'Date de réception' : 'Date';
+  $('lrt').textContent = "Numéro de bordereau d'envoi :";
+  $('lr').hidden = false; $('lo').hidden = !ov; $('lm').hidden = !ov;
+  f.elements.ref.required = true; f.elements.ov.required = ov; f.elements.montant.required = ov;
+  $('dStep').close(); $('dSend').showModal();
+};
+$('fsend').onsubmit = async e => {
+  e.preventDefault();
+  const submit = e.submitter || e.target.querySelector('button[type=submit],button:not([type])');
+  if (submit) submit.disabled = true;
+  try {
+    await api('/api/move', { ...form(e.target), code: current.code, step: $('step').value });
+    $('dSend').close(); await open_(current.code); await load();
+  } catch (err) { alert('Échec de la validation : ' + (err?.message || String(err))); }
+  finally { if (submit) submit.disabled = false; }
+};
+$('bHist').onclick = () => {
+  const show = $('hist').hidden;
+  $('hist').hidden = !show;
+  $('bHist').setAttribute('aria-expanded', String(show));
+  const n = $('hist').querySelectorAll('li').length;
+  $('bHist').textContent = (show ? 'Masquer' : 'Afficher') + ' l’historique du processus (' + n + ')';
+};
+$('bMod').onclick = () => { editing = true; details(current); };
+$('fm').onsubmit = e => e.preventDefault();
+$('bSave').onclick = async () => {
+  $('bSave').disabled = true;
+  try { await api('/api/update', { ...form($('fm')), code: current.code }); await open_(current.code); await load(); }
+  catch (err) { alert('Échec de l’enregistrement : ' + (err?.message || String(err))); }
+  finally { $('bSave').disabled = false; }
+};
+$('bDel').onclick = async () => {
+  if (!current?.code || !confirm('Supprimer le dossier ' + current.code + ' ?')) return;
+  $('bDel').disabled = true;
+  try { await api('/api/delete', { code: current.code }); $('dlg').close(); await load(); }
+  catch (err) { alert('Échec de la suppression : ' + (err?.message || String(err))); }
+  finally { $('bDel').disabled = false; }
+};
+const F = () => $('fa').elements;
+let codeTimer = null, nameTimer = null, filledCode = '', seq = 0;
+const AUTO = ['code','nom','prenom','naissance','cles','region','wilaya','commune','site','bloc','palier','logement','typologie','programme','loyer','ly','ch'];
+function fill(t) {
+  AUTO.forEach(k => {
+    const i = F()[k]; if (!i) return;
+    const v = t[k] == null ? '' : String(t[k]);
+    if (i.tagName === 'SELECT' && v) {
+      let o = [...i.options].find(o => norm(o.value) === norm(v));
+      if (!o) { o = el('option', v); o.value = v; i.append(o); }
+      i.value = o.value;
+    } else i.value = v;
+  });
+  filledCode = String(t.code || '').trim();
+  seq++; $('sug').replaceChildren();
+  $('sug').textContent = 'Données du locataire trouvées et remplies automatiquement.';
+}
+function clearAutoFields(keepCode=true) {
+  AUTO.filter(k => !(keepCode && k === 'code')).forEach(k => { if (F()[k]) F()[k].value = ''; });
+  filledCode = '';
+}
+function searchLocataireByCode(showMessage=true) {
+  const code = String(F().code.value || '').trim();
+  if (!code) return;
+  const exact = STORE.locataires.find(r => fold(r.code) === fold(code));
+  if (exact) { fill(exact); return; }
+  const matches = findLoc('code', code, 8);
+  $('sug').replaceChildren(...matches.map(r => {
+    const b = el('button', [r.code,r.nom,r.prenom,r.site].filter(Boolean).join(' — '));
+    b.type='button'; b.onclick=()=>fill(r); return b;
+  }));
+  if (!matches.length && showMessage) $('sug').textContent = 'Code AADL introuvable dans la liste importée. Vous pouvez saisir les informations manuellement.';
+}
+function today_() { F().depot.value = new Date().toLocaleDateString('sv-SE'); }
+today_();
+F().code.addEventListener('input', () => {
+  clearTimeout(codeTimer);
+  const currentCode = String(F().code.value || '').trim();
+  if (filledCode && currentCode !== filledCode) clearAutoFields(true);
+  const request = ++seq;
+  $('sug').replaceChildren();
+  if (!currentCode) return;
+  codeTimer = setTimeout(async () => {
+    try { await ready; if (request === seq) searchLocataireByCode(false); }
+    catch (err) { $('sug').textContent = 'Recherche impossible dans la liste des locataires. Vous pouvez saisir les informations manuellement.'; }
+  }, 180);
+});
+F().code.addEventListener('change', () => { clearTimeout(codeTimer); searchLocataireByCode(true); });
+F().code.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); clearTimeout(codeTimer); searchLocataireByCode(true); }
+});
+F().code.addEventListener('blur', () => { clearTimeout(codeTimer); searchLocataireByCode(true); });
+$('fa').addEventListener('input', e => {
+  const k = e.target.name;
+  if (!['nom','prenom'].includes(k)) return;
+  clearTimeout(nameTimer); const request = ++seq;
+  nameTimer = setTimeout(async () => {
+    try {
+      await ready; if (request !== seq) return;
+      const nom = String(F().nom.value || '').trim();
+      const prenom = String(F().prenom.value || '').trim();
+      const q = String(e.target.value || '').trim();
+      if (!q) { $('sug').replaceChildren(); return; }
+      let rows = STORE.locataires.filter(r => {
+        const rn = fold(r.nom), rp = fold(r.prenom);
+        return (nom && !starts(r.nom, nom) && !has(r.nom, nom)) ? false :
+          (prenom && !starts(r.prenom, prenom) && !has(r.prenom, prenom)) ? false :
+          (has(r[k], q) || has([r.nom, r.prenom].filter(Boolean).join(' '), q));
+      }).slice(0, 8);
+      $('sug').replaceChildren(...rows.map(r => {
+        const b = el('button', [r.code,r.nom,r.prenom,r.site].filter(Boolean).join(' — '));
+        b.type = 'button'; b.onclick = () => fill(r); return b;
+      }));
+      if (!rows.length) $('sug').textContent = 'Aucun résultat correspondant. Vous pouvez saisir les informations manuellement.';
+    } catch (err) { $('sug').textContent = 'Recherche impossible. Vous pouvez saisir les informations manuellement.'; }
+  }, 220);
+});
+$('fa').onsubmit = async e => {
+  e.preventDefault();
+  const submit = e.submitter || $('fa').querySelector('button[type="submit"],button:not([type])');
+  if (submit) submit.disabled = true;
+  const msg = $('dossierMsg');
+  msg.style.color = '#176b45';
+  msg.textContent = 'Enregistrement en cours...';
+  try {
+    await ready;
+    const data = form(e.target);
+    data.code = String(data.code || '').trim();
+    data.nom = String(data.nom || '').trim();
+    if (!data.code || !data.nom) throw new Error('Veuillez renseigner au minimum le code locataire et le nom.');
+    if (STORE.dossiers.some(x => String(x.code || '').trim().toLocaleLowerCase() === data.code.toLocaleLowerCase())) {
+      throw new Error('Ce code locataire existe déjà dans la liste des dossiers.');
+    }
+    await api('/api/add', data);
+    // Reset filters so the newly-created record cannot be hidden by an old search.
+    $('fs').reset();
+    sort = 'nom'; dir = 'asc';
+    await saveStore();
+    await load();
+    const exists = STORE.dossiers.some(x => String(x.code || '').trim() === data.code);
+    if (!exists) throw new Error('Le dossier enregistré est introuvable dans la liste. Les informations saisies ont été conservées.');
+    e.target.reset();
+    today_();
+    filledCode = '';
+    seq++;
+    $('sug').replaceChildren();
+    msg.textContent = 'Dossier enregistré avec succès. Il apparaît maintenant dans la liste des dossiers.';
+    $('rows').scrollIntoView({behavior:'smooth', block:'center'});
+  } catch (err) {
+    msg.style.color = '#b42318';
+    msg.textContent = 'Échec de l’enregistrement : ' + (err?.message || String(err));
+  } finally {
+    if (submit) submit.disabled = false;
+  }
+};
+$('fs').onsubmit = e => { e.preventDefault(); load(); };
+// Appliquer immédiatement le filtre dès que l'utilisateur choisit un service.
+$('svc').onchange = () => load();
+
+function recapPaiements(rows) {
+  const groups = new Map();
+  const amountOf = v => {
+    if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+    const x = String(v ?? '').replace(/\s/g,'').replace(',', '.').replace(/[^\d.-]/g,'');
+    const n = Number(x); return Number.isFinite(n) ? n : 0;
+  };
+  for (const d of rows) {
+    const site = String(d.site || 'NON RENSEIGNÉ').trim();
+    if (!groups.has(site)) groups.set(site, {wilaya:d.wilaya || 'CONSTANTINE',site,capacite:0,cles:0,ov:0,payer:0,montant:0});
+    const g=groups.get(site);
+    g.capacite++;
+    if (String(d.cles || '').trim()) g.cles++;
+    if (String(d.ov || '').trim()) g.ov++;
+    if (amountOf(d.montant)>0) { g.payer++; g.montant+=amountOf(d.montant); }
+  }
+  const list=[...groups.values()].sort((a,b)=>a.site.localeCompare(b.site,'fr'));
+  const total=list.reduce((t,g)=>({capacite:t.capacite+g.capacite,cles:t.cles+g.cles,ov:t.ov+g.ov,payer:t.payer+g.payer,montant:t.montant+g.montant}),{capacite:0,cles:0,ov:0,payer:0,montant:0});
+  return {list,total};
+}
+function programmeLabel(programme) {
+  const p = programmeKey(programme || '');
+  if (p === 'aadl1') return '55000 logements';
+  if (p === 'aadl2') return '560000 logements';
+  return '55000 et 560000 logements';
+}
+function paiementReportTitle(year, programme, periode='A', n=1) {
+  const periodText = periode==='T' ? `du ${['1er','2e','3e','4e'][n-1]||n} trimestre ${year}` : periode==='S' ? `du ${n===1?'1er':'2e'} semestre ${year}` : `durant l'année ${year}`;
+  return `Situation des paiements intégraux ${periodText}, programme ${programmeLabel(programme)}`;
+}
+
+function recapRows(year, rows, programme, periode='A', n=1) {
+  const {list,total}=recapPaiements(rows);
+  return [
+    ['MINISTÈRE DE L’HABITAT, L’URBANISME ET DE LA VILLE'],
+    ['AADL.GEST-IMMO'],
+    ['SPA AU CAPITAL SOCIAL 10 000 000.00 DA'],
+    ['FILIALE GESTION IMMOBILIÈRE'],
+    ['ANTENNE RÉGIONAL CONSTANTINE'],
+    [paiementReportTitle(year, programme, periode, n)],
+    ['Wilaya','Site','Capacité','Clés remise','Nbr OV Etablis','Nbr OV Payer','Montant Payer'],
+    ...list.map(g=>[g.wilaya,g.site,g.capacite,g.cles,g.ov,g.payer,Number(g.montant.toFixed(2))]),
+    ['','TOTAL',total.capacite,total.cles,total.ov,total.payer,Number(total.montant.toFixed(2))],
+    ['Chef de service','','','','','',''],
+    ['','','','','','',''],
+    ['','','','','','','DIRECTEUR RÉGIONAL']
+  ];
+}
+
+$('fe').onsubmit = async e => {
+  e.preventDefault();
+  const btn=e.submitter; if(btn) btn.disabled=true;
+  try {
+  await ready;
+  const q=form(e.target), ml=q.situation==='mainlevees', col=ml?'mainlevee':'depot', year=Number(q.annee), size={T:3,S:6,A:12}[q.periode]||12, n=Number(q.n)||1;
+  if(!year) throw new Error('Veuillez saisir une année valide.');
+  const from=year+'-'+String((n-1)*size+1).padStart(2,'0')+'-01', to=year+'-'+String(Math.min(n*size,12)).padStart(2,'0')+'-31';
+  const prog=q.programme, per=q.periode==='A'?'Annuel':(q.periode==='T'?'Trimestre':'Semestre')+n, progTxt=prog?prog.replace(' ',''):'AADL1-3';
+  const rows=STORE.dossiers.filter(d=>String(d[col]||'')>=from&&String(d[col]||'')<=to&&(!prog||programmeKey(d.programme)===programmeKey(prog))).sort((a,b)=>String(a[col]).localeCompare(String(b[col])));
+  if(!rows.length) return alert('Aucun dossier pour cette période / ce programme.');
+  const keys=['code','nom','prenom','naissance','cles','region','wilaya','commune','site','bloc','palier','logement','typologie','programme','loyer','ly','ch','depot','type','description','service','etape','mainlevee','ov','montant'];
+  const headers=['Code Locataire','Nom','Prénom','Date de Naissance','Remise des Clés','Région','Wilaya','Commune','Site','Bloc','Palier','Logement','Typologie','Programme','Loyer','LY','CH','Date de Dépôt','Type','Description','Service Courant','Étape','Date Mainlevée','N° OV','Montant'];
+  let out;
+  if(q.format==='recap' && !ml){
+    out=recapRows(year,rows,q.programme,q.periode,n);
+  } else if(q.format==='recap'){
+    const counts={}; for(const d of rows){const k=[d.wilaya,d.programme,d.type].join('¦');counts[k]=(counts[k]||0)+1;}
+    out=[['Wilaya','Programme','Type','Nombre'],...Object.entries(counts).map(([k,v])=>[...k.split('¦'),v]),['Total','','',rows.length]];
+  } else if (!ml && q.format==='detail') {
+    // Modèle annuel détaillé des paiements intégraux, calqué sur le document fourni.
+    // Les trois champs non disponibles dans l'application restent volontairement vides.
+    const reportHeaders=['N°','code locataire','nom','prenom','type','batiment','logement','etage','site','montant OV','N° reçu','date de paiement','N° agence'];
+    const blank=Array(reportHeaders.length).fill('');
+    out=[
+      ['MINISTÈRE DE L’HABITAT, DE L’URBANISME ET DE LA VILLE'],
+      ['AADL.GEST-IMMO'],
+      ['SPA AU CAPITAL SOCIAL 10 000 000.00 DA'],
+      ['FILIALE GESTION IMMOBILIÈRE'],
+      ['ANTENNE RÉGIONALE CONSTANTINE'],
+      [paiementReportTitle(year, q.programme, q.periode, n)],
+      reportHeaders,
+      ...rows.map((d,i)=>[
+        i+1, d.code??'', d.nom??'', d.prenom??'', d.type??'', d.bloc??'', d.logement??'',
+        d.palier??'', d.site??'', d.montant??'', '', '', ''
+      ]),
+      blank,
+      blank,
+      ['CHEF DE SERVICE',...Array(reportHeaders.length-2).fill(''),'DIRECTEUR RÉGIONAL'],
+      blank,
+      blank
+    ];
+  } else out=[headers,...rows.map(d=>keys.map(k=>d[k]??''))];
+  downloadBlob(makeXlsx(out, ml?'Mainlevees':'Paiements integraux'), `situation_${ml?'mainlevees':'paiements_integraux'}_${q.format==='recap'?'recap':'detaille'}_${per}_${year}_${progTxt}.xlsx`);
+  } catch(err) { alert('Erreur lors de l’export Excel : ' + (err?.message || String(err))); }
+  finally { if(btn) btn.disabled=false; }
+};
+// Impression PDF : ouvre une mise en page prête à imprimer. Dans la fenêtre d'impression, choisir « Enregistrer au format PDF ».
+$('pdfExport').onclick = async () => {
+  const w=window.open('','_blank');
+  if(!w) return alert('Autorisez les fenêtres contextuelles pour imprimer le rapport PDF.');
+  try {
+  await ready;
+  const q=form($('fe')), ml=q.situation==='mainlevees', col=ml?'mainlevee':'depot';
+  const year=Number(q.annee), size={T:3,S:6,A:12}[q.periode]||12, n=Number(q.n)||1;
+  if(!year) return alert('Veuillez saisir une année valide.');
+  const from=year+'-'+String((n-1)*size+1).padStart(2,'0')+'-01', to=year+'-'+String(Math.min(n*size,12)).padStart(2,'0')+'-31';
+  const prog=q.programme;
+  const rows=STORE.dossiers.filter(d=>String(d[col]||'')>=from&&String(d[col]||'')<=to&&(!prog||programmeKey(d.programme)===programmeKey(prog))).sort((a,b)=>String(a[col]).localeCompare(String(b[col])));
+  if(!rows.length) return alert('Aucun dossier pour cette période / ce programme.');
+  const detailed=!ml&&q.format==='detail';
+  const recap=!ml&&q.format==='recap';
+  const headers=recap?['Wilaya','Site','Capacité','Clés remise','Nbr OV Etablis','Nbr OV Payer','Montant Payer']:detailed?['N°','code locataire','nom','prenom','type','batiment','logement','etage','site','montant OV','N° reçu','date de paiement','N° agence']:['Code Locataire','Nom','Prénom','Date de Naissance','Remise des Clés','Région','Wilaya','Commune','Site','Bloc','Palier','Logement','Typologie','Programme','Loyer','LY','CH','Date de Dépôt','Type','Description','Service Courant','Étape','Date Mainlevée','N° OV','Montant'];
+  const recapData=recap?recapPaiements(rows):null;
+  const values=recap?[...recapData.list.map(g=>[g.wilaya,g.site,g.capacite,g.cles,g.ov,g.payer,Number(g.montant.toFixed(2))]),['','TOTAL',recapData.total.capacite,recapData.total.cles,recapData.total.ov,recapData.total.payer,Number(recapData.total.montant.toFixed(2))]]:detailed?rows.map((d,i)=>[i+1,d.code??'',d.nom??'',d.prenom??'',d.type??'',d.bloc??'',d.logement??'',d.palier??'',d.site??'',d.montant??'','','','']):rows.map(d=>['code','nom','prenom','naissance','cles','region','wilaya','commune','site','bloc','palier','logement','typologie','programme','loyer','ly','ch','depot','type','description','service','etape','mainlevee','ov','montant'].map(k=>d[k]??''));
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const logo1=STORE.logos?.[1]||'', logo2=STORE.logos?.[2]||'';
+  const title=(detailed||recap)?paiementReportTitle(year, q.programme, q.periode, n):`Situation ${ml?'des mainlevées':'des paiements intégraux'} — ${year}`;
+  const table=`<table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${values.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const footer=(detailed||recap)?`<div class="sign"><div>Chef de service</div><div>DIRECTEUR RÉGIONAL</div></div>`:'';
+  w.document.open(); w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+    @page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#17243b;margin:0}.head{display:grid;grid-template-columns:110px 1fr 110px;align-items:center;text-align:center;gap:8px;margin-bottom:12px}.head img{max-width:95px;max-height:65px;object-fit:contain}.org{font-family:Georgia,serif;font-style:italic;font-weight:bold;font-size:12px;line-height:1.35}.title{text-align:center;font-size:16px;font-weight:bold;margin:12px 0 8px}table{width:100%;border-collapse:collapse;table-layout:auto}th,td{border:1px solid #aeb8c5;padding:4px 5px;font-size:9px;text-align:center;overflow-wrap:anywhere}th{font-weight:bold;background:#f0f2f5}thead{display:table-header-group}tr{break-inside:avoid}.sign{display:flex;justify-content:space-between;margin-top:45px;font-size:12px;font-weight:bold}.sign div{width:35%;text-align:center}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+    </style></head><body><div class="head"><img src="${logo1}" alt=""><div class="org">MINISTÈRE DE L’HABITAT, L’URBANISME ET DE LA VILLE<br>AADL.GEST-IMMO<br>SPA AU CAPITAL SOCIAL 10 000 000.00 DA<br>FILIALE GESTION IMMOBILIÈRE<br>ANTENNE RÉGIONAL CONSTANTINE</div><img src="${logo2}" alt=""></div><div class="title">${esc(title)}</div>${table}${footer}<script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`); w.document.close();
+  } catch(err) { try { w.close(); } catch(_) {} alert('Erreur lors de la préparation du PDF : ' + (err?.message || String(err))); }
+};
+$('bkp').onclick = () => downloadBlob(new Blob([JSON.stringify({version:2, date:new Date().toISOString(), ...STORE})], {type:'application/json'}), 'sauvegarde_paiement_integral_' + new Date().toLocaleDateString('sv-SE') + '.json');
+$('rst').onclick = () => $('rfile').click();
+$('rfile').onchange = async () => {
+  const f = $('rfile').files[0]; $('rfile').value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (!Array.isArray(j.dossiers) || !Array.isArray(j.locataires)) throw new Error('Fichier de sauvegarde invalide.');
+    if (!confirm('Remplacer toutes les données actuelles par cette sauvegarde ?')) return;
+    await ready;
+    await new Promise((res, rej) => { const tx = demoDB.transaction('locataires','readwrite'), s = tx.objectStore('locataires'); s.clear(); for (const r of j.locataires) if (r && String(r.code||'').trim()) s.put(r); tx.oncomplete = res; tx.onerror = tx.onabort = () => rej(tx.error); });
+    STORE = {...emptyStore(), dossiers:j.dossiers, historique:Array.isArray(j.historique)?j.historique:[], logos:j.logos||{}, locataires:j.locataires};
+    await saveStore(); location.reload();
+  } catch (e) { alert('Restauration impossible : ' + (e?.message || e)); }
+};
+$('close').onclick = () => $('dlg').close();
+ready.then(() => { loadLocataires(); }).catch(err => { $('locCount').textContent = 'Erreur de lecture du stockage local : ' + err.message; });
+async function unzip(buf) {
+  const v = new DataView(buf), u = new Uint8Array(buf), files = {};
+  let e = buf.byteLength - 22;
+  while (e >= Math.max(0, buf.byteLength - 65558) && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('Fichier Excel illisible : archive ZIP invalide.');
+  let p = v.getUint32(e + 16, true);
+  const count = v.getUint16(e + 10, true);
+  for (let k = 0; k < count; k++) {
+    if (p + 46 > buf.byteLength || v.getUint32(p, true) !== 0x02014b50) throw new Error('Structure ZIP Excel invalide.');
+    const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), n = v.getUint16(p + 28, true), extra = v.getUint16(p + 30, true), comment = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + n));
+    if (off + 30 > buf.byteLength || v.getUint32(off, true) !== 0x04034b50) throw new Error('Entrée ZIP Excel endommagée : ' + name);
+    const start = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true);
+    if (start + size > buf.byteLength) throw new Error('Données Excel incomplètes : ' + name);
+    files[name] = async () => {
+      const compressed = u.subarray(start, start + size);
+      let bytes;
+      if (method === 0) bytes = compressed;
+      else if (method === 8) {
+        if (typeof DecompressionStream === 'undefined') throw new Error('Ce navigateur ne prend pas en charge la décompression XLSX. Ouvrez le fichier avec une version récente de Microsoft Edge ou Google Chrome.');
+        try {
+          const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+          bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+        } catch (err) {
+          throw new Error('Impossible de décompresser le fichier Excel. Essayez de l’enregistrer à nouveau au format .xlsx. Détail : ' + (err?.message || err));
+        }
+      } else throw new Error('Méthode de compression Excel non prise en charge : ' + method);
+      const xmlText = new TextDecoder('utf-8').decode(bytes);
+      return new DOMParser().parseFromString(xmlText, 'application/xml');
+    };
+    files[name].text = async () => {
+      const compressed = u.subarray(start, start + size);
+      let bytes;
+      if (method === 0) bytes = compressed;
+      else if (method === 8) {
+        const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+      } else throw new Error('Méthode de compression Excel non prise en charge : ' + method);
+      return new TextDecoder('utf-8').decode(bytes);
+    };
+    p += 46 + n + extra + comment;
+  }
+  return files;
+}
+const tags = (x, t) => [...x.getElementsByTagNameNS('*', t)];
+async function readXlsx(buf) {
+  const z = await unzip(buf);
+  const parse = async (name, required=false) => {
+    if (!z[name]) { if (required) throw new Error('Élément manquant dans Excel : ' + name); return null; }
+    const doc = await z[name]();
+    if (doc.getElementsByTagName('parsererror').length) throw new Error('Le fichier Excel contient un XML illisible : ' + name);
+    return doc;
+  };
+  const wb = await parse('xl/workbook.xml', true);
+  const relDoc = await parse('xl/_rels/workbook.xml.rels', true);
+  const rels = {};
+  tags(relDoc, 'Relationship').forEach(r => rels[r.getAttribute('Id')] = r.getAttribute('Target'));
+  const sheetNode = tags(wb, 'sheet')[0];
+  if (!sheetNode) throw new Error('Aucune feuille trouvée dans le classeur Excel.');
+  const relId = sheetNode.getAttribute('r:id') || sheetNode.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+  let target = rels[relId];
+  if (!target) throw new Error('Impossible de localiser la feuille Excel principale.');
+  target = target.replace(/^\//, '');
+  if (!target.startsWith('xl/')) target = 'xl/' + target.replace(/^\.\//, '');
+  const sheetName = target.split('/').reduce((a, part) => part === '..' ? a.slice(0, -1) : part === '.' ? a : a.concat(part), []).join('/');
+  const decodeXml = value => String(value || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  let strings = [];
+  if (z['xl/sharedStrings.xml']) {
+    const sharedXml = await z['xl/sharedStrings.xml'].text();
+    const siRe = /<si(?:\s[^>]*)?>([\s\S]*?)<\/si>/g; let sm;
+    while ((sm = siRe.exec(sharedXml))) {
+      const parts = [...sm[1].matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)];
+      strings.push(parts.map(x => decodeXml(x[1])).join(''));
+    }
+  }
+  const sheetXml = await z[sheetName].text();
+  const dataStart = sheetXml.indexOf('<sheetData');
+  const dataEnd = sheetXml.indexOf('</sheetData>', dataStart);
+  if (dataStart < 0 || dataEnd < 0) throw new Error('La feuille Excel ne contient aucune zone de données lisible.');
+  const body = sheetXml.slice(dataStart, dataEnd);
+  const output = [];
+  const rowRe = /<row(?:\s[^>]*)?>([\s\S]*?)<\/row>/g;
+  const cellRe = /<c\b([^>]*?)(?:\/\s*>|>([\s\S]*?)<\/c>)/g;
+  const attr = (src, key) => { const m = new RegExp('(?:^|\\s)' + key + '=\"([^\"]*)\"').exec(src || ''); return m ? m[1] : ''; };
+  let rm, rowNo = 0;
+  while ((rm = rowRe.exec(body))) {
+    const line = []; let cm;
+    cellRe.lastIndex = 0;
+    while ((cm = cellRe.exec(rm[1]))) {
+      const ref = attr(cm[1], 'r'), type = attr(cm[1], 't');
+      let col = 0;
+      for (const ch of ref.replace(/\d/g, '')) col = col * 26 + ch.charCodeAt(0) - 64;
+      const content = cm[2] || '';
+      const vm = /<v(?:\s[^>]*)?>([\s\S]*?)<\/v>/.exec(content);
+      let value = vm ? decodeXml(vm[1]) : '';
+      if (type === 's') value = strings[Number(value)] ?? '';
+      else if (type === 'inlineStr') value = [...content.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(x => decodeXml(x[1])).join('');
+      else if (type === 'b') value = value === '1';
+      line[col ? col - 1 : line.length] = value;
+    }
+    output.push(line); rowNo++;
+    if (rowNo % 1000 === 0) { if (typeof setImportProgress === 'function') setImportProgress(Math.min(9, 5 + Math.floor(rowNo / 5000)), 100, `Lecture Excel : ${rowNo.toLocaleString()} lignes`); await new Promise(resolve => setTimeout(resolve, 0)); }
+  }
+  if (!output.length) throw new Error('La feuille Excel ne contient aucune ligne.');
+  return output;
+}
+function readCsv(buf) {
+  let text;
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { text = new TextDecoder('windows-1252').decode(buf); }
+  const first = text.split('\n')[0], sep = first.includes(';') ? ';' : ',';
+  const out = [[]];
+  let cur = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c !== '"') cur += c; else if (text[i + 1] === '"') { cur += '"'; i++; } else quoted = false; }
+    else if (c === '"') quoted = true;
+    else if (c === sep) { out.at(-1).push(cur); cur = ''; }
+    else if (c === '\n') { out.at(-1).push(cur); cur = ''; out.push([]); }
+    else if (c !== '\r') cur += c;
+  }
+  out.at(-1).push(cur);
+  return out;
+}
+const norm = s => String(s || '').normalize('NFD').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+const NAMES = { code: ['codelocataire','codeaadl','code'], nom: ['nom','nomlocataire'], prenom: ['prenom','prenomlocataire'], naissance: ['datedenaissance','datedenai*','datenaissance'],
+  cles: ['remisedescles','datederemisedescles','dateremisedecle','datederemisedecle','dateremise*','datederemise*'], wilaya: ['wilaya'], commune: ['commune'], site: ['site'], bloc: ['bloc','numbat*'], palier: ['palier','npalier','numpalier'],
+  logement: ['logement','numlogem*','nlogem*'], typologie: ['typologie'], programme: ['programme'], depot: ['datededepot'], type: ['type'], description: ['description'],
+  region: ['region'], loyer: ['loyer'], ly: ['ly'], ch: ['ch'], service: ['servicecourant'], etape: ['etape'], mainlevee: ['datemainlevee'] };
+const same = (h, n) => n.endsWith('*') ? h.startsWith(n.slice(0, -1)) : h === n;
+const known = (h, names) => names.some(n => same(h, n));
+const clean = (k, v) => {
+  v = String(v ?? '').trim().replace(/^'+|'+$/g, '').trim();
+  if (k === 'programme') { const z = norm(v); const m = /^aadl0*([12])$/.exec(z); if (m) return 'AADL ' + m[1]; }
+  return ['naissance','cles','depot','mainlevee'].includes(k) ? isoDate(v) : v;
+};
+const isoDate = s => {
+  s = String(s || '').trim();
+  if (/^\d{4,5}(\.\d+)?$/.test(s)) return new Date(Date.UTC(1899, 11, 30) + Math.floor(+s) * 864e5).toISOString().slice(0, 10);
+  const m = /^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/.exec(s);
+  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : s;
+};
+document.querySelectorAll('.logo input').forEach(input => { input.onchange = () => {
+  const f = input.files[0];
+  if (!f) return;
+  if (f.size > 1e6) return alert('Image trop grande (1 Mo maximum)');
+  const r = new FileReader();
+  r.onload = async () => {
+    try {
+      await api('/api/logo', { n: +input.dataset.n, data: r.result.split(',')[1] });
+      const img = input.previousElementSibling; img.hidden = false; img.src = r.result; input.previousElementSibling.previousElementSibling.hidden = true;
+    } catch (err) { alert('Impossible d’enregistrer le logo : ' + (err?.message || String(err))); }
+  };
+  r.readAsDataURL(f);
+}; });
+ready.then(() => { document.querySelectorAll('.logo input').forEach(input => { const saved = STORE.logos[input.dataset.n]; if (saved) { input.previousElementSibling.src = saved; input.previousElementSibling.hidden = false; input.previousElementSibling.previousElementSibling.hidden = true; } }); }).catch(() => {});
+// Importation locale directe et sauvegarde progressive dans IndexedDB.
+async function importLocatairesLocal(rows, onProgress) {
+  await ready;
+  if (!Array.isArray(rows)) throw new Error('Les lignes Excel n’ont pas été reconnues comme une liste.');
+  let added = 0, updated = 0, invalid = 0;
+  const existing = STORE.locataires;
+  const byCode = new Map(existing.map((x, i) => [String(x.code || '').trim(), i]));
+  const total = rows.length;
+  for (let offset = 0; offset < total; offset += 300) {
+    const limit = Math.min(offset + 300, total);
+    const changed = [];
+    for (let i = offset; i < limit; i++) {
+      const r = rows[i] && typeof rows[i] === 'object' ? rows[i] : {};
+      const code = String(r.code ?? '').trim();
+      const nom = String(r.nom ?? '').trim();
+      if (!code || !nom) { invalid++; continue; }
+      const at = byCode.get(code);
+      if (at !== undefined) {
+        updated++;
+        const old = existing[at];
+        for (const [k, value] of Object.entries(r)) { const v = String(value ?? '').trim(); if (v !== '') old[k] = v; }
+        changed.push(old);
+      } else {
+        const record = {...r, code, nom};
+        byCode.set(code, existing.length);
+        existing.push(record);
+        changed.push(record);
+        added++;
+      }
+    }
+    // Chaque lot est écrit dans son propre magasin IndexedDB : un arrêt ne supprime pas les lots précédents.
+    await saveLocatairesBatch(changed);
+    if (onProgress) onProgress(limit, total, 'Enregistrement sécurisé des lots');
+    await new Promise(resolve => setTimeout(resolve, 0));
+  }
+  return { added, updated, invalid, total: existing.length };
+}
+$('imp').onclick = () => $('file').click();
+let progressHideTimer;
+function setImportProgress(done, total, label) {
+  clearTimeout(progressHideTimer);
+  const pct = total ? Math.min(100, Math.round(done / total * 100)) : 0;
+  $('progressWrap').hidden = false;
+  $('importProgress').value = pct;
+  $('progressText').textContent = `${pct}% — ${label || ''}`;
+}
+$('file').onchange = async () => {
+  const files = [...$('file').files];
+  if (!files.length) return;
+  $('imp').disabled = true;
+  for (const f of files) await importOne(f);
+  $('imp').disabled = false; $('file').value = '';
+};
+async function importOne(f) {
+  setImportProgress(0, 100, 'Préparation : ' + f.name);
+  try {
+    $('msg').textContent = 'Lecture du fichier...';
+    await ready;
+    if (f.size > 150 * 1024 * 1024) throw new Error('Le fichier dépasse la limite de 150 Mo.');
+    const buf = await f.arrayBuffer();
+    setImportProgress(5, 100, 'Ouverture du fichier...');
+    const lines = /\.csv$/i.test(f.name) ? readCsv(buf) : await readXlsx(buf);
+    if (!Array.isArray(lines) || !lines.length) throw new Error('Le fichier ne contient aucune ligne lisible.');
+    const atFound = lines.slice(0, 50).findIndex(l => { const h = Array.from(l || [], norm); return h.some(x => known(x, NAMES.code)) && h.some(x => known(x, NAMES.nom)); });
+    if (atFound < 0) throw new Error('Colonnes obligatoires introuvables : CODE AADL et NOM.');
+    const at = atFound;
+    const head = Array.from(lines[at] || [], norm);
+    const cols = Object.entries(NAMES).map(([k, names]) => [k, names.map(n => head.findIndex(h => same(h, n))).find(i => i >= 0) ?? -1]).filter(c => c[1] >= 0);
+    if (!['code','nom'].every(k => cols.some(c => c[0] === k))) throw new Error('Les colonnes CODE AADL et NOM sont obligatoires.');
+    const dataLines = lines.slice(at + 1);
+    const rows = [];
+    for (let i = 0; i < dataLines.length; i++) {
+      const l = dataLines[i] || [];
+      if (!Array.from(l).some(x => String(x ?? '').trim())) continue;
+      const obj = {};
+      for (const [k, ci] of cols) obj[k] = clean(k, l[ci]);
+      rows.push(obj);
+      if (i % 500 === 0) {
+        setImportProgress(10 + Math.round(i / Math.max(1, dataLines.length) * 35), 100, `Lecture et préparation ${i.toLocaleString()} / ${dataLines.length.toLocaleString()}`);
+        await new Promise(resolve => setTimeout(resolve, 0));
+      }
+    }
+    if (!rows.length) throw new Error('Aucun enregistrement locataire valide n’a été trouvé dans le fichier.');
+    $('msg').textContent = `Traitement de ${rows.length.toLocaleString()} lignes... Les lots sont sauvegardés au fur et à mesure.`;
+    const result = await importLocatairesLocal(rows, (done, total, label) => {
+      const pct = 45 + Math.round(done / Math.max(1, total) * 54);
+      setImportProgress(pct, 100, `${label} : ${done.toLocaleString()} / ${total.toLocaleString()}`);
+    });
+    setImportProgress(100, 100, 'Importation et sauvegarde terminées');
+    const unknown = Array.from(lines[at] || []).filter(h => h && !known(norm(h), Object.values(NAMES).flat()));
+    $('msg').textContent = `Import terminé (${f.name}) — Ajoutés : ${Number(result?.added)||0} · Mis à jour : ${Number(result?.updated)||0} · Lignes ignorées : ${Number(result?.invalid)||0} · Total : ${Number(result?.total)||0}` + (unknown.length ? ` · Colonnes non reconnues : ${unknown.join(', ')}` : '');
+    await load();
+    progressHideTimer = setTimeout(() => { $('progressWrap').hidden = true; }, 1800);
+  } catch (e) {
+    $('msg').textContent = 'Échec de l’importation : ' + (e?.message || String(e));
+    $('progressText').textContent = 'Importation interrompue — les lots déjà sauvegardés sont conservés. Relancez le même fichier pour compléter sans créer de doublons.';
+  }
+}
+ready.then(() => load()).catch(e => { $('msg').textContent = 'Erreur de stockage local : ' + e.message; });
+// Les données sont conservées localement dans le navigateur.
+</script></body></html>
